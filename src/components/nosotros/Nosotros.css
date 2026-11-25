@@ -1,0 +1,238 @@
+/* ───────── ¿Quiénes somos? ─────────
+   Sección alta con escenario fijo. El JS escribe --k-facu, --k-fran (0→1,
+   cuánto protagonismo tiene cada uno) y --logo (opacidad de la portada).
+   Las luces se encienden por clase (.is-on) con un parpadeo de tubo. */
+.nosotros {
+  position: relative;
+  height: 560vh;
+  /* un punto más oscuro que la tinta: el mismo negro del fondo de las fotos */
+  background: #050404;
+  color: var(--crema);
+}
+.nos__escenario {
+  --k-facu: 0;
+  --k-fran: 0;
+  --logo: 1;
+  --w: min(29vw, 56vh);
+  --g: clamp(8px, 1.4vw, 24px);
+  --zoom: 0.24;
+  --dy: 0px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* ── Retratos ── */
+.nos__persona {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 24px);
+  width: var(--w);
+  aspect-ratio: 1122 / 1402;
+  margin: 0;
+  transform:
+    translate(calc(var(--x0) + var(--k) * var(--dx) + var(--otro) * var(--empuje)), calc(-50% + var(--k) * var(--dy)))
+    scale(calc(1 + var(--k) * var(--zoom)));
+  opacity: calc(1 - var(--otro) * 0.9);
+  will-change: transform, opacity;
+}
+.nos__persona--facu {
+  --k: var(--k-facu);
+  --otro: var(--k-fran);
+  --x0: calc(-100% - var(--g) / 2);
+  --dx: calc(-23vw + 50% + var(--g) / 2);
+  --empuje: -8vw;
+}
+.nos__persona--francesco {
+  --k: var(--k-fran);
+  --otro: var(--k-facu);
+  --x0: calc(var(--g) / 2);
+  --dx: calc(23vw - 50% - var(--g) / 2);
+  --empuje: 8vw;
+}
+
+/* Los bordes de la foto se funden con el fondo: no se ve el rectángulo */
+.nos__marco {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 14%, #000 72%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 14%, #000 72%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  mask-composite: intersect;
+}
+.nos__foto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.nos__foto--bn {
+  filter: grayscale(1) brightness(0.62) contrast(1.12);
+}
+.nos__foto--color {
+  opacity: 0;
+  transition: opacity 520ms var(--ease-out);
+}
+.is-on .nos__foto--color {
+  opacity: 1;
+  animation: nos-tubo 1100ms linear both;
+}
+
+/* Derrame de luz sobre el fondo, muy amplio y suave, del lado de donde viene */
+.nos__halo {
+  position: absolute;
+  top: -20%;
+  width: 140%;
+  height: 140%;
+  background: radial-gradient(closest-side, rgba(232, 85, 45, 0.09), rgba(232, 85, 45, 0));
+  opacity: 0;
+  transition: opacity 520ms var(--ease-out);
+  pointer-events: none;
+}
+.nos__persona--facu .nos__halo { left: 20%; }
+.nos__persona--francesco .nos__halo { right: 20%; }
+.is-on .nos__halo {
+  opacity: 1;
+  animation: nos-tubo 1100ms linear both;
+}
+
+/* Encendido de tubo: dos o tres parpadeos y queda fija */
+@keyframes nos-tubo {
+  0% { opacity: 0; }
+  6% { opacity: 0.8; }
+  10% { opacity: 0.08; }
+  18% { opacity: 0.9; }
+  22% { opacity: 0.25; }
+  27% { opacity: 0.25; }
+  34% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+/* ── Portada: título chico + logo delante de los dos ── */
+.nos__portada {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 24px);
+  width: min(46vw, 720px);
+  transform: translate(-50%, -50%) scale(calc(0.94 + var(--logo) * 0.06));
+  opacity: var(--logo);
+  text-align: center;
+  pointer-events: none;
+}
+.nos__portada::before {
+  content: "";
+  position: absolute;
+  inset: -40% -12%;
+  background: radial-gradient(closest-side, rgba(5, 4, 4, 0.62), rgba(5, 4, 4, 0));
+  z-index: -1;
+}
+.nos__titulo {
+  margin: 0 0 clamp(12px, 2vh, 24px);
+  font-size: clamp(0.875rem, 1.1vw, 1.125rem);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--crema);
+}
+.nos__logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: var(--crema);
+  overflow: visible;
+}
+
+/* ── Fichas ── */
+.nos__ficha {
+  position: absolute;
+  top: calc(50% + 24px);
+  width: min(38vw, 560px);
+  opacity: var(--k);
+  transform: translateY(calc(-50% + (1 - var(--k)) * 24px));
+  pointer-events: none;
+}
+.nos__ficha--facu { --k: var(--k-facu); left: 54vw; }
+.nos__ficha--francesco { --k: var(--k-fran); right: 54vw; }
+
+.nos__codigo {
+  margin: 0;
+  font-family: var(--fuente-codigo);
+  font-size: clamp(0.8125rem, 1.05vw, 1rem);
+  line-height: 1.8;
+  white-space: pre;
+  color: var(--texto-claro-suave);
+}
+.tk__reserva { visibility: hidden; }
+.tk--nombre {
+  display: inline-block;
+  margin: 0.1em 0 0.25em;
+  font-family: var(--fuente);
+  font-size: clamp(3rem, 6.2vw, 6.5rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+  color: var(--crema);
+}
+/* El apellido, en la serif de acento */
+.tk--apellido {
+  margin: 0 0 0.3em;
+  font-family: var(--fuente-acento);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.tk--coment { color: #8E8982; }
+.tk--clave-res { color: var(--acento); }
+.tk--var, .tk--prop { color: var(--crema); }
+.tk--punt { color: #8A8680; }
+.tk--texto { color: #E9C2A6; }
+.tk--pendiente { color: #8E8982; font-style: italic; }
+
+.nos__cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  margin-right: -0.55em;
+  vertical-align: -0.2em;
+  background: var(--acento);
+}
+.tk--nombre .nos__cursor { width: 0.08em; margin-right: -0.08em; height: 0.82em; vertical-align: -0.04em; }
+.nos__cursor--fin { margin-left: 0.15em; animation: nos-parpadeo 1s steps(1) infinite; }
+@keyframes nos-parpadeo { 50% { opacity: 0; } }
+
+/* ── Celular y tablet: foto arriba, ficha abajo ── */
+@media (max-width: 900px) {
+  .nos__escenario {
+    --w: min(46vw, 34vh);
+    --g: 10px;
+    --zoom: 0.5;
+    --dy: -17vh;
+  }
+  .nos__persona--facu { --dx: calc(50% + var(--g) / 2); --empuje: -46vw; }
+  .nos__persona--francesco { --dx: calc(-50% - var(--g) / 2); --empuje: 46vw; }
+  .nos__portada { width: min(80vw, 520px); }
+  .nos__ficha,
+  .nos__ficha--facu,
+  .nos__ficha--francesco {
+    left: var(--margen);
+    right: var(--margen);
+    width: auto;
+    top: auto;
+    bottom: max(5vh, 28px);
+    transform: translateY(calc((1 - var(--k)) * 24px));
+  }
+  .tk--nombre { font-size: clamp(2.25rem, 11vw, 3.5rem); }
+  .nos__codigo { font-size: 0.75rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-on .nos__foto--color,
+  .is-on .nos__halo { animation: none; }
+  .nos__cursor--fin { animation: none; }
+}

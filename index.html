@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tandem · Desarrollo web, sistemas e IA</title>
+    <meta name="description" content="Estudio de desarrollo. Creamos webs profesionales, sistemas a medida, bots con IA y automatizaciones para elevar la calidad de tu negocio." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#0E0E10" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tandem" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:title" content="Tandem · Desarrollo web, sistemas e IA" />
+    <meta property="og:description" content="Webs profesionales, sistemas a medida, bots con IA y automatizaciones para elevar la calidad de tu negocio." />
+    <meta property="og:image" content="/og-image-1200x630.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Tandem · Desarrollo web, sistemas e IA" />
+    <meta name="twitter:description" content="Webs profesionales, sistemas a medida, bots con IA y automatizaciones para elevar la calidad de tu negocio." />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfessionalService",
+        "name": "Tandem",
+        "description": "Estudio de desarrollo web y sistemas a medida con inteligencia artificial y automatización de flujos.",
+        "email": "tandemstudiodev@gmail.com",
+        "areaServed": "Worldwide",
+        "knowsLanguage": ["es", "en"],
+        "founder": [
+          { "@type": "Person", "name": "Francesco Altomonte" },
+          { "@type": "Person", "name": "Facundo Artia" }
+        ],
+        "makesOffer": [
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Desarrollo web" } },
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Sistemas a medida" } },
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Bots con IA" } },
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Automatización de flujos" } }
+        ]
+      }
+    </script>
+    <link rel="preload" href="/fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      /* Entrada una vez por sesión (o forzada con ?intro) */
+      try {
+        if (location.search.includes('intro') || !sessionStorage.getItem('tandem-intro'))
+          document.documentElement.classList.add('intro-activa')
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="padding:24px;font-family:Helvetica,Arial,sans-serif">Tandem · Estudio de desarrollo web, sistemas a medida, bots con IA y automatización. Escríbenos a <a href="mailto:tandemstudiodev@gmail.com">tandemstudiodev@gmail.com</a>.</p>
+    </noscript>
+    <!-- Formulario estático para que Netlify Forms detecte los campos al publicar.
+         El formulario real (React) envía a "/" con form-name=contacto. -->
+    <form name="contacto" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input name="bot-field" /><input name="nombre" /><input name="email" /><input name="empresa" />
+      <input name="necesita" /><textarea name="mensaje"></textarea><input name="idioma" />
+    </form>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

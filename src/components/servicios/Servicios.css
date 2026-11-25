@@ -1,0 +1,111 @@
+/* ───────── Servicios ─────────
+   Escritorio: sección alta con escenario fijo; --p (0→1) elige el servicio activo. */
+.servicios {
+  position: relative;
+  height: 420vh;
+  background: var(--tinta);
+  color: var(--crema);
+}
+.servicios__escenario {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  padding: 96px var(--margen) var(--e-48);
+  overflow: hidden;
+}
+.servicios__grilla {
+  width: 100%;
+  max-width: var(--ancho-max);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: clamp(32px, 5vw, 96px);
+  align-items: center;
+}
+
+/* ── Índice ── */
+.servicios__cabecera { margin-bottom: clamp(24px, 4vh, 48px); }
+.servicios__titulo { font-size: clamp(1.75rem, 2.4vw, 2.5rem); font-weight: 700; color: var(--crema); margin-bottom: var(--e-8); }
+.servicios__bajada { margin: 0; color: var(--texto-claro-suave); font-size: var(--t-16); max-width: 40ch; }
+
+.servicios__lista { list-style: none; margin: 0; padding: 0; }
+.servicio { border-top: 1px solid var(--borde-oscuro); }
+.servicio:last-child { border-bottom: 1px solid var(--borde-oscuro); }
+.servicio__nombre { margin: 0; font-size: clamp(1.75rem, 3.6vw, 3.75rem); font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; }
+.servicio__nombre button {
+  display: block;
+  width: 100%;
+  padding: clamp(10px, 1.6vh, 18px) 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: inherit;
+  letter-spacing: inherit;
+  color: rgb(243 240 234 / 0.4);
+  cursor: pointer;
+  transition: color 450ms var(--ease-out);
+}
+.servicio--activo .servicio__nombre button { color: var(--crema); }
+@media (hover: hover) and (pointer: fine) {
+  .servicio:not(.servicio--activo) .servicio__nombre button:hover { color: rgb(243 240 234 / 0.7); }
+}
+
+/* Detalle: se despliega solo en el servicio activo */
+.servicio__detalle {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 550ms var(--ease-out), opacity 350ms var(--ease-out);
+}
+.servicio__detalle > div { overflow: hidden; }
+.servicio--activo .servicio__detalle { grid-template-rows: 1fr; opacity: 1; transition-delay: 80ms; }
+.servicio__texto { margin: 0 0 var(--e-12); max-width: 44ch; color: var(--texto-claro-suave); font-size: clamp(0.9375rem, 1.1vw, 1.0625rem); }
+.servicio__incluye { display: flex; flex-wrap: wrap; gap: var(--e-8); list-style: none; margin: 0 0 clamp(14px, 2vh, 22px); padding: 0; }
+.servicio__incluye li {
+  padding: 6px 12px;
+  border: 1px solid var(--borde-oscuro);
+  border-radius: var(--r-pill);
+  font-size: var(--t-14);
+  color: var(--crema);
+}
+
+.servicios__progreso { display: flex; gap: 6px; margin-top: var(--e-24); }
+.servicios__progreso span { width: 28px; height: 3px; border-radius: 2px; background: var(--borde-oscuro); transition: background-color 400ms var(--ease-out); }
+.servicios__progreso span.on { background: var(--acento); }
+
+/* ── Ventana de la demo ── */
+.ventana {
+  border: 1px solid var(--borde-oscuro);
+  border-radius: 14px;
+  background: var(--superficie-oscura);
+  overflow: hidden;
+  box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.6);
+}
+.ventana__barra { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--borde-oscuro); }
+.ventana__barra i { width: 9px; height: 9px; border-radius: 50%; background: #34343A; }
+.ventana__barra i:first-child { background: var(--acento); }
+.ventana__barra span { margin-left: auto; font-family: var(--fuente-codigo); font-size: 11px; color: var(--texto-claro-suave); }
+.ventana__cuerpo { position: relative; aspect-ratio: 16 / 11; container-type: inline-size; }
+.ventana__vista {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(0.985);
+  transition: opacity 450ms var(--ease-out), transform 600ms var(--ease-out);
+}
+.ventana__vista--activa { opacity: 1; transform: none; transition-delay: 120ms; }
+
+/* ── Celular: apilado, sin escenario fijo ── */
+.servicios--movil { height: auto; }
+.servicios--movil .servicios__escenario { position: static; height: auto; display: block; padding: 96px var(--margen) var(--e-64); }
+.servicios--movil .servicios__grilla { grid-template-columns: minmax(0, 1fr); }
+.servicios--movil .servicio { padding: var(--e-24) 0 var(--e-32); }
+.servicios--movil .servicio__nombre { margin-bottom: var(--e-12); font-size: clamp(1.9rem, 8.5vw, 2.6rem); }
+.servicio__pantalla { margin-top: var(--e-8); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ventana__vista, .servicio__detalle, .servicio__nombre button { transition-duration: 1ms; }
+}

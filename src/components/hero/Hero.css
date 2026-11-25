@@ -1,0 +1,185 @@
+/* ───────── Hero ─────────
+   La sección es más alta que la pantalla: el escenario queda fijo (sticky)
+   mientras --p va de 0 a 1 y maneja el momento de scroll. */
+.hero {
+  --p: 0;
+  --q: clamp(0, calc((var(--p) - 0.78) / 0.1), 1);
+  position: relative;
+  height: 240vh;
+  background: var(--crema);
+  color: var(--tinta);
+}
+.hero__escenario {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* Tinta de Servicios: termina de cubrir la pantalla cuando la cámara entra en la t */
+.hero__tinta {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: var(--tinta);
+  opacity: var(--q);
+  pointer-events: none;
+}
+
+/* El 3D va por encima del texto: la malla atraviesa el titular */
+.hero-3d { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.hero-3d__canvas { position: absolute !important; inset: 0; }
+
+/* ── Texto centrado ── */
+.hero__texto {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  justify-content: center;
+  height: 100%;
+  padding: 88px var(--margen) var(--e-32);
+  opacity: calc(1 - var(--p) * 5);
+  transform: translateY(calc(var(--p) * -120px));
+}
+.hero--salio .hero__texto { visibility: hidden; }
+
+.hero__titulo {
+  margin: 0 0 var(--e-32);
+  font-size: clamp(3.5rem, 12vw, 13rem);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.036em;
+}
+.hero__linea { display: block; }
+/* Punto redondo de la marca (el punto de Helvetica es cuadrado) */
+.hero__punto {
+  display: inline-block;
+  width: 0.15em;
+  height: 0.15em;
+  margin-left: 0.05em;
+  border-radius: 50%;
+  background: var(--acento);
+  vertical-align: baseline;
+}
+.hero__titulo .acento-serif { letter-spacing: -0.025em; padding-right: 0.04em; }
+.hero__mascara { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+.hero__pieza { display: inline-block; }
+
+.hero__bajada {
+  max-width: 50ch;
+  margin: 0 0 var(--e-32);
+  font-size: clamp(1.0625rem, 1.25vw, 1.1875rem);
+  line-height: 1.55;
+  color: var(--texto-suave);
+}
+.hero__acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--e-12); margin-bottom: var(--e-24); }
+.boton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-12);
+  height: 52px;
+  padding: 0 var(--e-24);
+  border-radius: var(--r-pill);
+  font-size: var(--t-16);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 160ms var(--ease-out), background-color 200ms ease, border-color 200ms ease;
+}
+.boton:active { transform: scale(0.97); }
+.boton--primario { background: var(--tinta); color: var(--crema); padding-left: var(--e-32); }
+.boton__punto { width: 8px; height: 8px; border-radius: 50%; background: var(--acento); transition: transform 300ms var(--ease-out); }
+.boton--secundario { border: 1px solid var(--borde); color: var(--tinta); background: var(--crema); }
+.boton--secundario svg { width: 16px; height: 16px; transition: transform 300ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .boton--primario:hover .boton__punto { transform: scale(1.6); }
+  .boton--secundario:hover { border-color: var(--tinta); }
+  .boton--secundario:hover svg { transform: translateY(2px); }
+}
+/* ── Invitación a bajar: una línea de terminal ── */
+.hero__scroll {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--e-32) + env(safe-area-inset-bottom));
+  z-index: 1;
+  margin: 0;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--fuente-codigo);
+  font-size: var(--t-14);
+  color: var(--texto-suave);
+  white-space: nowrap;
+  opacity: calc(1 - var(--p) * 8);
+  transition: opacity 700ms var(--ease-out) 900ms;
+}
+.hero:not(.hero--entra) .hero__scroll { opacity: 0; }
+.hero__cursor { width: 0.55em; height: 1.1em; background: var(--acento); animation: hero-cursor 1s steps(1) infinite; }
+@keyframes hero-cursor { 50% { opacity: 0; } }
+
+/* Luz de estudio (styles/luz.css): acá solo su capa, encima de todo menos la tinta */
+.hero__luz { z-index: 3; }
+
+/* Grilla de puntos de editor: calma, se desvanece hacia los bordes */
+.hero__grilla {
+  --mx: 50%;
+  --my: 50%;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle at center, rgb(14 14 16 / 0.2) 1px, transparent 1.6px);
+  background-size: 26px 26px;
+  background-position: center;
+  -webkit-mask-image: radial-gradient(75% 65% at 50% 46%, #000 15%, transparent 80%);
+  mask-image: radial-gradient(75% 65% at 50% 46%, #000 15%, transparent 80%);
+  opacity: calc(1 - var(--p) * 2.5);
+}
+/* Linterna: los puntos cercanos al cursor se agrandan y se vuelven naranjas */
+.hero__grilla::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at center, rgb(232 85 45 / 0.85) 1.4px, transparent 2px);
+  background-size: 26px 26px;
+  background-position: center;
+  -webkit-mask-image: radial-gradient(200px circle at var(--mx) var(--my), #000, transparent 70%);
+  mask-image: radial-gradient(200px circle at var(--mx) var(--my), #000, transparent 70%);
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out);
+}
+.hero__grilla.is-linterna::after { opacity: 1; }
+
+/* ── Entrada (después de la intro) ── */
+.hero__pieza { transform: translateY(108%); transition: transform 1000ms var(--ease-out); transition-delay: calc(var(--i) * 55ms); }
+.hero__bajada, .hero__acciones {
+  opacity: 0;
+  translate: 0 16px;
+  transition: opacity 700ms var(--ease-out), translate 800ms var(--ease-out);
+}
+.hero__bajada { transition-delay: 420ms; }
+.hero__acciones { transition-delay: 520ms; }
+.hero--entra .hero__pieza { transform: none; }
+.hero--entra .hero__bajada,
+.hero--entra .hero__acciones { opacity: 1; translate: 0 0; }
+
+/* ── Responsive ── */
+@media (max-width: 760px) {
+  .hero__titulo { font-size: clamp(3.25rem, 17vw, 6rem); }
+}
+@media (max-width: 560px) {
+  .hero__texto { padding-top: 96px; }
+  .boton { height: 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__pieza, .hero__bajada, .hero__acciones { transform: none !important; translate: none !important; transition: opacity 400ms ease; }
+  .hero__pieza { opacity: 0; }
+  .hero--entra .hero__pieza { opacity: 1; }
+  .hero__texto { transform: none; }
+}

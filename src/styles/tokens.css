@@ -1,0 +1,46 @@
+:root {
+  /* Marca (kit de marca Tandem) */
+  --tinta: #0E0E10;
+  --crema: #F3F0EA;
+  --acento: #E8552D; /* solo el punto del isotipo y detalles puntuales */
+
+  /* Uso: modo claro (crema) */
+  --fondo: var(--crema);
+  --superficie: #EAE6DE;
+  --texto: var(--tinta);
+  --texto-suave: #5C5853;
+  --borde: #D9D4CA;
+
+  /* Uso: secciones oscuras (tinta) — se aplican con .tema-oscuro */
+  --fondo-oscuro: var(--tinta);
+  --superficie-oscura: #18181B;
+  --texto-claro: var(--crema);
+  --texto-claro-suave: #A8A49D;
+  --borde-oscuro: #2A2A2E;
+
+  /* Tipografía */
+  --fuente: "Helvetica Neue", Helvetica, "Switzer", Arial, sans-serif;
+  --fuente-acento: "Newsreader", Georgia, serif;
+  --fuente-codigo: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Escala tipográfica */
+  --t-12: 0.75rem; --t-14: 0.875rem; --t-16: 1rem; --t-18: 1.125rem;
+  --t-24: 1.5rem; --t-32: 2rem; --t-48: 3rem; --t-72: 4.5rem; --t-96: 6rem;
+
+  /* Espaciado (base 4) */
+  --e-4: 4px; --e-8: 8px; --e-12: 12px; --e-16: 16px; --e-24: 24px;
+  --e-32: 32px; --e-48: 48px; --e-64: 64px; --e-96: 96px; --e-128: 128px;
+  --margen: clamp(16px, 4vw, 48px);
+  --ancho-max: 1440px;
+
+  /* Radios */
+  --r-4: 4px; --r-8: 8px; --r-pill: 999px;
+
+  /* Movimiento */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Capas */
+  --z-header: 50; --z-menu: 60; --z-intro: 90; --z-cursor: 100;
+}

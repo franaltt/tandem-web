@@ -1,0 +1,66 @@
+.puerta {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--crema);
+  cursor: default;
+  transition: opacity 300ms var(--ease-out);
+}
+.puerta--saliendo { pointer-events: none; }
+.puerta .luz { z-index: 2; }
+
+.puerta__escena { position: absolute; inset: 0; }
+.puerta__escena canvas { position: absolute !important; inset: 0; }
+
+/* El área clickeable coincide con la tecla (centro de la pantalla) */
+.puerta__boton {
+  position: absolute;
+  left: 50%;
+  top: 53%;
+  width: min(40vw, 260px);
+  height: min(40vw, 260px);
+  translate: -50% -50%;
+  z-index: 3;
+  border: 0;
+  border-radius: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+.puerta__boton:focus-visible { outline: 2px dashed var(--acento); outline-offset: 10px; }
+
+.puerta__texto {
+  position: absolute;
+  left: 50%;
+  top: clamp(72px, 13vh, 132px);
+  translate: -50% 0;
+  z-index: 3;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--fuente-codigo);
+  font-size: clamp(0.8125rem, 1.1vw, 0.9375rem);
+  color: #4A4036;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.puerta__cursor { width: 0.55em; height: 1.1em; background: var(--acento); animation: puerta-cursor 1s steps(1) infinite; }
+@keyframes puerta-cursor { 50% { opacity: 0; } }
+
+/* Respaldo sin WebGL */
+.puerta__plana {
+  position: absolute;
+  left: 50%;
+  top: 53%;
+  width: min(36vw, 220px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  border-radius: 22%;
+  background: var(--tinta);
+  box-shadow: 0 18px 0 #2a2a2e, 0 34px 60px rgb(70 52 34 / 0.3);
+}
+.puerta__plana svg { width: 44%; }
+
+@media (prefers-reduced-motion: reduce) { .puerta__cursor { animation: none; } }

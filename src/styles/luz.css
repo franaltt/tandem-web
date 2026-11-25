@@ -1,0 +1,36 @@
+/* Luz de estudio: sombras de persiana que se mecen, luz cálida con viñeta y grano de papel.
+   Va encima del contenido en modo multiplicar, como luz real. */
+.luz {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  background:
+    radial-gradient(55% 50% at 30% 22%, rgb(255 236 210 / 0.35), transparent 70%),
+    radial-gradient(130% 100% at 50% 45%, transparent 55%, rgb(70 52 34 / 0.12) 100%);
+}
+.luz__persiana {
+  position: absolute;
+  inset: -25%;
+  background: repeating-linear-gradient(
+    28deg,
+    transparent 0 46px,
+    rgb(70 52 34 / 0.11) 90px,
+    rgb(70 52 34 / 0.11) 118px,
+    transparent 162px 200px
+  );
+  filter: blur(10px);
+  animation: luz-persiana 14s var(--ease-in-out) infinite alternate;
+}
+@keyframes luz-persiana {
+  from { transform: translate3d(-2%, -1%, 0) rotate(0deg); }
+  to { transform: translate3d(2%, 1.5%, 0) rotate(0.6deg); }
+}
+.luz__grano {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .27 0 0 0 0 .2 0 0 0 0 .13 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) { .luz__persiana { animation: none; } }

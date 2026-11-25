@@ -1,0 +1,40 @@
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--fuente);
+  font-size: var(--t-16);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  caret-color: var(--acento);
+}
+h1, h2, h3, h4 { line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; margin: 0; }
+p { text-wrap: pretty; }
+img, svg, video { display: block; max-width: 100%; }
+a { color: inherit; text-underline-offset: 0.2em; }
+button { font: inherit; color: inherit; }
+main:focus { outline: none; }
+::selection { background: var(--tinta); color: var(--crema); }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; border-radius: 2px; }
+
+.acento-serif {
+  font-family: var(--fuente-acento);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* prefers-reduced-motion: cada componente reduce sus desplazamientos y mantiene los fundidos (gsap.matchMedia) */
+
+/* Solo para lectores de pantalla */
+.visualmente-oculto {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+

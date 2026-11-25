@@ -1,0 +1,30 @@
+.titulo-codigo { position: relative; }
+
+.titulo-codigo__texto { position: relative; display: inline-block; }
+.titulo-codigo__reserva { visibility: hidden; }
+.titulo-codigo__vivo { position: absolute; inset: 0; white-space: inherit; }
+.titulo-codigo--espera .titulo-codigo__vivo { opacity: 0; }
+.titulo-codigo--compilando .titulo-codigo__vivo { opacity: 1; transition: opacity 120ms ease; }
+
+/* Etiquetas de código colgadas de anclas de ancho cero: no mueven el texto */
+.titulo-codigo__ancla { position: relative; display: inline-block; width: 0; height: 1em; vertical-align: baseline; }
+.titulo-codigo__tag {
+  position: absolute;
+  bottom: 0.1em;
+  font-family: var(--fuente-codigo);
+  font-size: clamp(0.75rem, 0.18em, 1.125rem);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--acento);
+  opacity: 0;
+  transition: opacity 260ms var(--ease-out), transform 420ms var(--ease-out);
+}
+.titulo-codigo__tag--abre { right: 0.35em; top: 0; bottom: auto; transform: translateX(6px); }
+.titulo-codigo__tag--cierra { left: 0.3em; transform: translateX(-6px); }
+
+.titulo-codigo--compilando .titulo-codigo__tag { opacity: 1; transform: none; }
+.titulo-codigo--listo .titulo-codigo__tag { opacity: 0; transition-duration: 400ms, 400ms; }
+.titulo-codigo--listo .titulo-codigo__tag--abre { transform: translateX(-8px); }
+.titulo-codigo--listo .titulo-codigo__tag--cierra { transform: translateX(8px); }

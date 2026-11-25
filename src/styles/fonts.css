@@ -1,0 +1,11 @@
+/* Helvetica Neue es la del sistema (Mac / iPhone).
+   Switzer solo se descarga en equipos sin Helvetica (Windows, Android). */
+@font-face { font-family: "Switzer"; src: url("/fonts/switzer-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Switzer"; src: url("/fonts/switzer-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Switzer"; src: url("/fonts/switzer-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+/* Newsreader itálica, peso 400, con tamaño óptico: solo para palabras clave */
+@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader-italic.woff2") format("woff2"); font-style: italic; font-weight: 400; font-display: swap; }
+
+/* JetBrains Mono: solo para código real (entrada, títulos que compilan, Proceso) */
+@font-face { font-family: "JetBrains Mono"; src: url("/fonts/jetbrains-mono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }

@@ -1,0 +1,58 @@
+/* ───────── Volver arriba (flotante) ───────── */
+.arriba {
+  position: fixed;
+  right: clamp(16px, 2.2vw, 32px);
+  bottom: clamp(16px, 2.2vw, 32px);
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0;
+  border: 1px solid rgba(243, 240, 234, 0.14);
+  border-radius: 999px;
+  background: var(--tinta);
+  color: var(--crema);
+  font-family: var(--fuente-codigo);
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: 0 10px 30px -10px rgba(14, 14, 16, 0.55);
+  opacity: 0;
+  transform: translateY(16px) scale(0.9);
+  pointer-events: none;
+  transition: opacity 260ms var(--ease-out), transform 420ms var(--ease-out);
+}
+.arriba.is-visible { opacity: 1; transform: none; pointer-events: auto; }
+.arriba:active { transform: scale(0.95); }
+
+/* El texto de código se abre al pasar el mouse */
+.arriba__codigo {
+  display: inline-block;
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  padding-left: 0;
+  transition: max-width 420ms var(--ease-out), padding 420ms var(--ease-out);
+}
+.arriba__fn { color: #E9C2A6; }
+.arriba__num { color: var(--acento); }
+.arriba__pct { margin-left: 10px; color: #8E8982; }
+
+@media (hover: hover) and (pointer: fine) {
+  .arriba:hover .arriba__codigo,
+  .arriba:focus-visible .arriba__codigo { max-width: 220px; padding-left: 18px; }
+}
+
+.arriba__icono { position: relative; display: grid; place-items: center; width: 50px; height: 50px; flex: none; }
+.arriba__icono svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.arriba__pista { fill: none; stroke: rgba(243, 240, 234, 0.12); stroke-width: 2; }
+.arriba__anillo { fill: none; stroke: var(--acento); stroke-width: 2; stroke-linecap: round; }
+.arriba__flecha { font-size: 18px; line-height: 1; transition: transform 320ms var(--ease-out); }
+.arriba:hover .arriba__flecha { transform: translateY(-3px); }
+
+@media (max-width: 600px) {
+  .arriba { height: 46px; }
+  .arriba__icono { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arriba, .arriba__codigo, .arriba__flecha { transition-duration: 1ms; }
+}
