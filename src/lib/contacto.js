@@ -3,7 +3,7 @@
    Mientras sea null, el botón de WhatsApp no se muestra. */
 export const WHATSAPP = null
 
-export const EMAIL = 'tandemstudiodev@gmail.com'
+export const EMAIL = 'contact@tandemstudiodev.com'
 
 /* Redes: completar con la URL de cada perfil. Mientras sea null, el ícono
    se muestra pero no es un enlace. */

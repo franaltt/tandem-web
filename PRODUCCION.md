@@ -4,8 +4,8 @@
 - Dominio: tandemstudiodev.com (sin www; www y http redirigen con 301). Canonical, `og:url`, `og:image`, JSON-LD y `sitemap.xml` apuntan ahí.
 - Hosting: cPanel (servidor chir204.websitehostserver.net, LiteSpeed/Apache), carpeta `public_html`. Publicado el 27/11/2026.
 - Deploy: `npm run build`, comprimir el contenido de `dist/` (incluye `.htaccess` y `api/`) en un ZIP, subirlo a `public_html` desde el Administrador de archivos y "Extraer" (reemplaza lo anterior). Borrar el ZIP después.
-- Formulario: `public/api/contacto.php` (PHP del hosting). Valida en servidor, honeypot `bot-field`, solo acepta el origen propio, máximo 5 envíos por hora por IP, envía con `mail()` desde web@tandemstudiodev.com a tandemstudiodev@gmail.com con Reply-To del cliente. Pendiente: prueba real de envío y revisar que no caiga en spam (SPF/DKIM en cPanel → Email Deliverability).
-- Contacto: email `tandemstudiodev@gmail.com`. WhatsApp y redes pendientes (`WHATSAPP` y `REDES` en `src/lib/contacto.js`).
+- Formulario: `public/api/contacto.php` (PHP del hosting). Valida en servidor, honeypot `bot-field`, solo acepta el origen propio, máximo 5 envíos por hora por IP, envía con `mail()` desde contact@tandemstudiodev.com a tandemstudiodev@gmail.com con Reply-To del cliente. Pendiente: prueba real de envío y revisar que no caiga en spam (SPF/DKIM en cPanel → Email Deliverability).
+- Contacto: email público `contact@tandemstudiodev.com` (casilla en cPanel, con reenvío a tandemstudiodev@gmail.com). WhatsApp y redes pendientes (`WHATSAPP` y `REDES` en `src/lib/contacto.js`).
 - Cabeceras y caché: `public/.htaccess` (HTTPS, sin www, HSTS, CSP con hash del script inline de `index.html`, nosniff, referrer, permissions, compresión, caché larga para archivos con hash). Si se toca ese script inline, recalcular el hash de la CSP.
 - 404: `public/404.html` vía `ErrorDocument` (devuelve 404 real, comprobado).
 - Variables de entorno: ninguna por ahora.

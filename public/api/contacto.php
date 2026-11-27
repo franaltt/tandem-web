@@ -6,7 +6,7 @@
 declare(strict_types=1);
 
 const DESTINO = 'tandemstudiodev@gmail.com';
-const REMITENTE = 'web@tandemstudiodev.com';
+const REMITENTE = 'contact@tandemstudiodev.com';
 const ORIGEN = 'https://tandemstudiodev.com';
 const MAX_POR_HORA = 5;
 
