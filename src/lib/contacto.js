@@ -17,27 +17,20 @@ export const REDES = {
 export const enlaceWhatsApp = (texto) =>
   WHATSAPP ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}` : null
 
-/* Envío con Netlify Forms: el formulario estático de index.html declara los
-   campos; acá se manda el mismo nombre de formulario por POST a "/".
-   Netlify filtra el spam con el honeypot (bot-field) y avisa por email.
-   En desarrollo no hay Netlify: se simula la respuesta para ver la animación. */
+/* Envío al script PHP del hosting (public/api/contacto.php): valida, frena
+   bots y manda el aviso por email. En desarrollo no hay PHP: se simula. */
 export async function enviarSolicitud(datos) {
   if (import.meta.env.DEV) {
     await new Promise((r) => setTimeout(r, 900))
     return { ok: true }
   }
-  const cuerpo = new URLSearchParams({
-    'form-name': 'contacto',
-    ...datos,
-    necesita: (datos.necesita || []).join(', '),
-  })
   const control = new AbortController()
   const corte = setTimeout(() => control.abort(), 12000)
   try {
-    const r = await fetch('/', {
+    const r = await fetch('/api/contacto.php', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: cuerpo.toString(),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(datos),
       signal: control.signal,
     })
     if (!r.ok) throw new Error('Envío rechazado')
