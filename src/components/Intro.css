@@ -94,7 +94,7 @@
   cursor: pointer;
   transition: color 300ms ease;
 }
-.intro--puerta .intro__saltar { color: var(--texto-suave); }
+.intro--puerta .intro__saltar { color: #3A3129; background: rgb(243 240 234 / 0.72); border-radius: 6px; min-height: 0; padding: 8px 12px; }
 .intro--puerta { cursor: default; }
 
 /* Mientras corre la entrada: el logo del header espera y el resto entra después */

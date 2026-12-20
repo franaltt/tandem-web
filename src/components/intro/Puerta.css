@@ -1,66 +1,110 @@
+/* La foto de la tecla cubre la pantalla como un object-fit: cover, pero en un
+   marco con la proporción del render: así el botón y los cuadros de la
+   presión quedan siempre encima de la tecla, en cualquier tamaño. */
 .puerta {
+  --ar: 1.6;
   position: absolute;
   inset: 0;
   z-index: 3;
-  background: var(--crema);
+  container-type: size;
+  overflow: hidden;
+  background: #CDBBA2 var(--lqip-d) center / cover no-repeat;
   cursor: default;
   transition: opacity 300ms var(--ease-out);
 }
 .puerta--saliendo { pointer-events: none; }
 .puerta .luz { z-index: 2; }
 
-.puerta__escena { position: absolute; inset: 0; }
-.puerta__escena canvas { position: absolute !important; inset: 0; }
+/* Antes de que cargue React ya se ve la versión borrosa de la foto */
+html.intro-activa body { background: #CDBBA2 var(--lqip-d) center / cover no-repeat fixed; }
 
-/* El área clickeable coincide con la tecla (centro de la pantalla) */
-.puerta__boton {
+.puerta__marco {
   position: absolute;
   left: 50%;
-  top: 53%;
-  width: min(40vw, 260px);
-  height: min(40vw, 260px);
+  top: 50%;
+  width: max(100cqw, 100cqh * var(--ar));
+  height: max(100cqh, 100cqw / var(--ar));
   translate: -50% -50%;
-  z-index: 3;
+}
+.puerta__foto { z-index: 1; }
+.puerta__controles { z-index: 3; pointer-events: none; }
+
+.puerta__img,
+.puerta__cuadro {
+  position: absolute;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.puerta__img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* La versión borrosa tapa la foto hasta que está decodificada y se desvanece
+   (la foto queda siempre opaca debajo: así cuenta como el LCP de la página) */
+.puerta__velo {
+  position: absolute;
+  inset: 0;
+  background: var(--lqip-d) center / 100% 100%;
+  transition: opacity 900ms var(--ease-out);
+}
+.puerta--lista .puerta__velo { opacity: 0; }
+
+/* Cuadros de la presión: uno solo visible por vez */
+.puerta__cuadro { opacity: 0; }
+.puerta__foto[data-cuadro="1"] .puerta__cuadro--1,
+.puerta__foto[data-cuadro="2"] .puerta__cuadro--2,
+.puerta__foto[data-cuadro="3"] .puerta__cuadro--3 { opacity: 1; }
+
+.puerta__boton {
+  position: absolute;
   border: 0;
-  border-radius: 28px;
+  border-radius: 14%;
   background: transparent;
   cursor: pointer;
+  pointer-events: auto;
 }
-.puerta__boton:focus-visible { outline: 2px dashed var(--acento); outline-offset: 10px; }
+.puerta__boton:focus-visible { outline: 2px dashed var(--acento); outline-offset: 8px; }
 
 .puerta__texto {
   position: absolute;
   left: 50%;
   top: clamp(72px, 13vh, 132px);
-  translate: -50% 0;
   z-index: 3;
   margin: 0;
   display: flex;
   align-items: center;
   gap: 2px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgb(243 240 234 / 0.72);
   font-family: var(--fuente-codigo);
   font-size: clamp(0.8125rem, 1.1vw, 0.9375rem);
-  color: #4A4036;
+  color: #3A3129;
   white-space: nowrap;
   pointer-events: none;
+  opacity: 0;
+  translate: -50% 6px;
+  transition: opacity 600ms var(--ease-out) 350ms, translate 600ms var(--ease-out) 350ms;
 }
+.puerta--lista .puerta__texto { opacity: 1; translate: -50% 0; }
 .puerta__cursor { width: 0.55em; height: 1.1em; background: var(--acento); animation: puerta-cursor 1s steps(1) infinite; }
 @keyframes puerta-cursor { 50% { opacity: 0; } }
 
-/* Respaldo sin WebGL */
-.puerta__plana {
-  position: absolute;
-  left: 50%;
-  top: 53%;
-  width: min(36vw, 220px);
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  display: grid;
-  place-items: center;
-  border-radius: 22%;
-  background: var(--tinta);
-  box-shadow: 0 18px 0 #2a2a2e, 0 34px 60px rgb(70 52 34 / 0.3);
+@media (max-aspect-ratio: 4/5) {
+  .puerta { --ar: 0.5625; background-image: var(--lqip-m); }
+  .puerta__velo { background-image: var(--lqip-m); }
+  html.intro-activa body { background-image: var(--lqip-m); }
 }
-.puerta__plana svg { width: 44%; }
 
-@media (prefers-reduced-motion: reduce) { .puerta__cursor { animation: none; } }
+/* Celular apaisado: poca altura, el texto sube para no tapar la tecla */
+@media (max-height: 520px) and (min-aspect-ratio: 4/3) {
+  .puerta__texto { top: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .puerta__cursor { animation: none; }
+  .puerta__velo { transition-duration: 300ms; }
+}

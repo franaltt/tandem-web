@@ -6,7 +6,7 @@ import './Header.css'
 
 const UMBRAL_COMPACTO = 80
 
-export default function Header() {
+export default function Header({ resto }) {
   const { idioma, setIdioma, t } = useLang()
   const [compacto, setCompacto] = useState(false)
   const [tema, setTema] = useState('claro')
@@ -53,7 +53,7 @@ export default function Header() {
     const arriba = () => { if (window.scrollY < window.innerHeight * 0.4) setActiva(null) }
     window.addEventListener('scroll', arriba, { passive: true })
     return () => { obs.disconnect(); window.removeEventListener('scroll', arriba) }
-  }, [t.nav])
+  }, [t.nav, resto])
 
   /* Indicador que se desliza dentro de la píldora (hover manda sobre activa) */
   const medir = useCallback(() => {

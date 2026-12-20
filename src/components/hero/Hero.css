@@ -29,7 +29,7 @@
 
 /* El 3D va por encima del texto: la malla atraviesa el titular */
 .hero-3d { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.hero-3d__canvas { position: absolute !important; inset: 0; }
+.hero-3d__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
 /* ── Texto centrado ── */
 .hero__texto {
