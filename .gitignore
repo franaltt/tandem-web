@@ -7,3 +7,5 @@ dist
 *.zip
 blender/final/
 blender/leyenda.png
+
+_to_delete/
