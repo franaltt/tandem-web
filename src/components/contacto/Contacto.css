@@ -14,14 +14,17 @@
 .contacto__form {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-areas: "campos editor" "acciones editor";
-  grid-template-rows: auto 1fr;
+  grid-template-areas: "campos editor" "acciones editor" "privacidad editor";
+  grid-template-rows: auto auto 1fr;
   column-gap: clamp(32px, 5vw, 96px);
   row-gap: var(--e-32);
   align-items: start;
 }
 .contacto__campos { grid-area: campos; display: grid; gap: var(--e-24); }
 .contacto__fila { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-16); }
+.contacto__privacidad { grid-area: privacidad; margin: 0; font-size: var(--t-14, 14px); line-height: 1.5; color: var(--texto-claro-suave, #A8A49D); margin-top: calc(var(--e-32, 32px) * -1 + var(--e-12, 12px)); }
+.contacto__privacidad a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--acento); }
+.contacto__privacidad a:hover { color: var(--crema, #F3F0EA); }
 .contacto__acciones { grid-area: acciones; display: flex; flex-wrap: wrap; gap: var(--e-12, 12px); align-items: center; }
 .ed { grid-area: editor; position: sticky; top: 104px; }
 
@@ -188,7 +191,7 @@
 @media (max-width: 900px) {
   .contacto__form {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "campos" "editor" "acciones";
+    grid-template-areas: "campos" "editor" "acciones" "privacidad";
     grid-template-rows: auto;
   }
   .ed { position: static; font-size: 12px; line-height: 1.7; }

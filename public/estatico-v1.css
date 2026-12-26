@@ -1,0 +1,41 @@
+/* Páginas estáticas (404 y textos legales). Nombre con versión: la caché es de un año, si se cambia hay que pasar a -v2: fuera de React, sin estilos inline
+   para que la CSP no necesite 'unsafe-inline'. */
+@font-face { font-family: "Switzer"; src: url("/fonts/switzer-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Switzer"; src: url("/fonts/switzer-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/fonts/jetbrains-mono-400.woff2") format("woff2"); font-display: swap; }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: "Helvetica Neue", Helvetica, "Switzer", Arial, sans-serif; }
+::selection { background: #E8552D; color: #F3F0EA; }
+code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px; }
+code b { color: #E8552D; font-weight: 400; }
+a:focus-visible { outline: 2px solid #E8552D; outline-offset: 3px; }
+
+/* ── 404 ── */
+.e404 { min-height: 100dvh; display: grid; place-content: center; padding: 24px; background: #0E0E10; color: #F3F0EA; }
+.e404 code { color: #A8A49D; }
+.e404 h1 { margin: 16px 0 12px; font-size: clamp(3rem, 12vw, 8rem); letter-spacing: -0.04em; line-height: 1; }
+.e404 h1 span { color: #E8552D; }
+.e404 p { margin: 0 0 28px; color: #A8A49D; max-width: 36ch; line-height: 1.6; }
+.boton { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 999px; background: #F3F0EA; color: #0E0E10; font-weight: 500; text-decoration: none; }
+.boton i { width: 8px; height: 8px; border-radius: 50%; background: #E8552D; }
+
+/* ── Textos legales ── */
+.legal { background: #F3F0EA; color: #0E0E10; line-height: 1.65; }
+.legal__barra { display: flex; justify-content: space-between; align-items: center; gap: 16px; max-width: 760px; margin: 0 auto; padding: 24px; }
+.legal__logo { font-weight: 700; font-size: 22px; letter-spacing: -0.03em; color: inherit; text-decoration: none; }
+.legal__logo span { color: #E8552D; }
+.legal__idioma { font-size: 15px; color: #57524C; text-underline-offset: 3px; }
+.legal main { max-width: 760px; margin: 0 auto; padding: 8px 24px 96px; }
+.legal code { color: #57524C; }
+.legal h1 { margin: 12px 0 8px; font-size: clamp(2.25rem, 6vw, 3.5rem); letter-spacing: -0.035em; line-height: 1.05; text-wrap: balance; }
+.legal h1 span { color: #E8552D; }
+.legal .fecha { margin: 0 0 40px; color: #57524C; font-size: 15px; }
+.legal h2 { margin: 40px 0 8px; font-size: 1.25rem; letter-spacing: -0.015em; line-height: 1.25; }
+.legal p, .legal li { font-size: 17px; max-width: 68ch; text-wrap: pretty; }
+.legal ul { padding-left: 1.2em; }
+.legal li + li { margin-top: 6px; }
+.legal a:not(.legal__logo):not(.boton) { color: inherit; text-underline-offset: 3px; text-decoration-color: #E8552D; }
+.legal .volver { margin-top: 48px; background: #0E0E10; color: #F3F0EA; }
+.legal .volver i { background: #E8552D; }

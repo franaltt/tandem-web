@@ -115,3 +115,6 @@
   .pie__lienzo { aspect-ratio: 3279.6 / 1150; }
   .pie__pista { display: none; }
 }
+
+.pie__legal { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--acento); }
+.pie__legal:hover { color: var(--crema); }

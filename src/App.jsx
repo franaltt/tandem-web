@@ -45,7 +45,9 @@ export default function App() {
 
   // Entrar con un ancla (/#contacto): ir directo a esa sección
   useEffect(() => {
-    const el = resto && location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)))
+    let id = ''
+    try { id = decodeURIComponent(location.hash.slice(1)) } catch { /* ancla mal formada: se ignora */ }
+    const el = resto && id && document.getElementById(id)
     if (!el || document.documentElement.classList.contains('intro-activa')) return
     requestAnimationFrame(() => getLenis()?.scrollTo(el, { immediate: true, force: true }))
   }, [resto])

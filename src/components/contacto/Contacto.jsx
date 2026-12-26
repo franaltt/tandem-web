@@ -44,7 +44,7 @@ function Valor({ txt, max = 30, activo }) {
   )
 }
 
-function Editor({ d, foco, archivo, estado, c }) {
+function Editor({ d, foco, archivo, estado, c, error }) {
   const p = (k) => <span className="tk--prop">{k}</span>
   const coma = <span className="tk--punt">,</span>
   const lineas = [
@@ -72,13 +72,13 @@ function Editor({ d, foco, archivo, estado, c }) {
       <div className="ed__cuerpo">
         {lineas.map((l, i) => <Linea key={i} n={i + 1} activa={activas[foco] === i + 1}>{l}</Linea>)}
       </div>
-      <Terminal estado={estado} c={c} nombre={d.nombre.trim().split(' ')[0]} />
+      <Terminal estado={estado} c={c} error={error} nombre={d.nombre.trim().split(' ')[0]} />
     </div>
   )
 }
 
 /* Terminal: espera con el cursor; al enviar, corre las líneas una por una */
-function Terminal({ estado, c, nombre }) {
+function Terminal({ estado, c, error, nombre }) {
   const [paso, setPaso] = useState(0)
   useEffect(() => {
     if (estado === 'enviando') { setPaso(1); return }
@@ -99,7 +99,7 @@ function Terminal({ estado, c, nombre }) {
       {paso >= 2 ? <p className="ed__t-linea ed__t-ok"><span className="ed__check">✓</span> {c.terminal.validado}</p> : null}
       {paso >= 3 ? <p className="ed__t-linea ed__t-ok"><span className="ed__check">✓</span> {c.terminal.enviado}</p> : null}
       {paso >= 3 ? <p className="ed__t-linea ed__t-fin"><span className="ed__vivo" /> {c.terminal.gracias(nombre)}</p> : null}
-      {estado === 'error' ? <p className="ed__t-linea ed__t-error">✕ {c.errores.envio}</p> : null}
+      {estado === 'error' ? <p className="ed__t-linea ed__t-error">✕ {error}</p> : null}
     </div>
   )
 }
@@ -112,6 +112,8 @@ export default function Contacto() {
   const [tocados, setTocados] = useState({})
   const [errores, setErrores] = useState({})
   const [estado, setEstado] = useState('editando') // editando → enviando → listo | error
+  const [motivo, setMotivo] = useState('envio') // texto del error: envio | limite
+  const [enfocar, setEnfocar] = useState(null) // campo a enfocar cuando el servidor lo rechaza
   const refs = { nombre: useRef(null), email: useRef(null), mensaje: useRef(null) }
 
   const cambiar = (k) => (e) => {
@@ -140,10 +142,26 @@ export default function Contacto() {
     try {
       await enviarSolicitud({ ...d, idioma })
       setEstado('listo')
-    } catch {
+    } catch (err) {
+      // El servidor rechazó un campo que pasó la validación del navegador
+      // (por ejemplo, un email con acentos): se marca ese campo
+      if (err?.status === 422 && err.campo in refs) {
+        const texto = err.campo === 'email' ? c.errores.emailServidor : c.errores[err.campo]
+        setErrores((x) => ({ ...x, [err.campo]: texto }))
+        setTocados((x) => ({ ...x, [err.campo]: true }))
+        setEstado('editando')
+        setEnfocar(err.campo)
+        return
+      }
+      setMotivo(err?.status === 429 ? 'limite' : 'envio')
       setEstado('error')
     }
   }
+
+  // Se enfoca después del render que vuelve a habilitar los campos
+  useEffect(() => {
+    if (enfocar && estado === 'editando') { refs[enfocar].current?.focus(); setEnfocar(null) }
+  }, [enfocar, estado]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const reiniciar = () => { setD(VACIO); setTocados({}); setErrores({}); setEstado('editando') }
 
@@ -210,7 +228,7 @@ export default function Contacto() {
             {campo('mensaje', { rows: 4, required: true, maxLength: 3000 })}
           </div>
 
-          <Editor d={d} foco={foco} archivo={c.archivo} estado={estado} c={c} />
+          <Editor d={d} foco={foco} archivo={c.archivo} estado={estado} c={c} error={c.errores[motivo]} />
 
           <div className="contacto__acciones">
             {estado === 'listo' ? (
@@ -225,9 +243,12 @@ export default function Contacto() {
               <a className="boton-c boton-c--secundario" href={wa} target="_blank" rel="noopener noreferrer">{c.whatsapp}</a>
             ) : null}
             <p className="visualmente-oculto" role="status" aria-live="polite">
-              {estado === 'listo' ? c.terminal.gracias(d.nombre.trim().split(' ')[0]) : estado === 'error' ? c.errores.envio : ''}
+              {estado === 'listo' ? c.terminal.gracias(d.nombre.trim().split(' ')[0]) : estado === 'error' ? c.errores[motivo] : ''}
             </p>
           </div>
+          <p className="contacto__privacidad">
+            {c.privacidad.texto} <a href={c.privacidad.href}>{c.privacidad.enlace}</a>
+          </p>
         </form>
       </div>
     </section>

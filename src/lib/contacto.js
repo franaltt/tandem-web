@@ -33,7 +33,11 @@ export async function enviarSolicitud(datos) {
       body: JSON.stringify(datos),
       signal: control.signal,
     })
-    if (!r.ok) throw new Error('Envío rechazado')
+    if (!r.ok) {
+      // el servidor dice qué campo rechazó (422) o si se pasó del límite (429)
+      const cuerpo = await r.json().catch(() => ({}))
+      throw Object.assign(new Error('Envío rechazado'), { status: r.status, campo: cuerpo.campo })
+    }
     return { ok: true }
   } finally {
     clearTimeout(corte)

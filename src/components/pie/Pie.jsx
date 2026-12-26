@@ -102,7 +102,7 @@ export default function Pie() {
         </div>
 
         <div className="pie__abajo">
-          <p>© {new Date().getFullYear()} Tandem · {p.hecho}</p>
+          <p>© {new Date().getFullYear()} Tandem · {p.hecho} · <a className="pie__legal" href={p.privacidadHref}>{p.privacidad}</a></p>
           <button type="button" className="pie__arriba-boton" onClick={arriba}>{p.arriba} <span aria-hidden="true">↑</span></button>
         </div>
       </div>
