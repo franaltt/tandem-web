@@ -22,11 +22,11 @@
 - Para cambiar la tecla: editar `blender/escena.py`, `pip install bpy` y correr `blender/lote.sh` (unos 60 min con 2 núcleos), después `python3 blender/componer.py` y subir la versión (`V`) para que la caché no sirva la vieja.
 
 ## Checklist (skill backend-produccion-web)
-- Hecho: 1 responsive (320–1920 sin scroll horizontal), 2 velocidad (PageSpeed en producción 99/100), 5 imágenes, 6 página 404, 7 HTTPS, 8 dominio, 9 favicon/manifest, cabeceras de seguridad (comprobadas en producción), `npm audit` 0 vulnerabilidades.
-- Pendiente: 3 prueba real del formulario, 4 enlaces, 10 emails (SPF/DKIM), 11 cookies (no hace falta si la analítica no usa cookies), 13 aviso legal, 14 analítica, 15 accesos en gestor de contraseñas. La política de privacidad (12) está publicada pero la tiene que revisar un profesional; si se suma analítica u otro servicio, actualizarla.
+- Hecho: 1 responsive (320–1920 sin scroll horizontal), 2 velocidad (PageSpeed en producción 99/100), 3 formulario (envío real probado el 26/12/2026), 5 imágenes, 6 página 404, 7 HTTPS, 8 dominio, 9 favicon/manifest, cabeceras de seguridad (comprobadas en producción), `npm audit` 0 vulnerabilidades.
+- Pendiente: 4 enlaces, 10 emails (SPF/DKIM), 11 cookies (no hace falta si la analítica no usa cookies), 13 aviso legal, 14 analítica, 15 accesos en gestor de contraseñas. La política de privacidad (12) está publicada pero la tiene que revisar un profesional; si se suma analítica u otro servicio, actualizarla.
 
 ## Seguridad (26/12/2026, auditoría con Fable)
 - Riesgo general bajo. Arreglado: límite de envíos con candado (`flock`) + tope global de 30/h en `~/.tandem-limite` (fuera de public_html), limpieza de tipos y caracteres de control en `contacto.php`, sin `X-Powered-By`, asunto RFC 2047, errores 422 con el campo rechazado y mensaje propio para 429, ancla mal formada sin romper la página, CSP sin `'unsafe-inline'` (estilos de 404 y legales en `estatico-v1.css`), COOP, `X-Frame-Options: DENY`, bloqueo de archivos olvidados (zip, md, log, map…).
 - Política de privacidad en `/privacidad.html` y `/privacy.html`, enlazada bajo el botón del formulario y en el footer.
-- Pruebas: Chromium con la CSP de producción en 320–1440, intro, hero, navegación, formulario contra PHP real (422, envío, 429). Firefox y Safari: revisar a mano tras cada cambio de CSP.
+- Pruebas: Chromium con la CSP de producción en 320–1440, intro, hero, navegación, formulario contra PHP real (422, envío, 429). Safari (iPhone) revisado a mano el 26/12/2026 sin problemas; repetirlo tras cada cambio de CSP.
 - Primer envío real: comprobar que exista `~/.tandem-limite` (si no se puede crear, usa una carpeta en /tmp).
