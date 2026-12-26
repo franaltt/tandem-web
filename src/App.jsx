@@ -19,6 +19,9 @@ function useResto() {
   useEffect(() => {
     if (listo) return
     const eventos = ['scroll', 'wheel', 'touchmove']
+    // ojo: los ids de requestIdleCallback y de setTimeout son espacios distintos;
+    // cancelar uno con la función del otro puede borrar un temporizador ajeno
+    const ocioso = 'requestIdleCallback' in window
     let id = 0
     const montar = () => {
       quitar()
@@ -26,11 +29,11 @@ function useResto() {
     }
     function quitar() {
       eventos.forEach((e) => window.removeEventListener(e, montar))
-      if (window.cancelIdleCallback) cancelIdleCallback(id)
-      clearTimeout(id)
+      if (ocioso) cancelIdleCallback(id)
+      else clearTimeout(id)
     }
     eventos.forEach((e) => window.addEventListener(e, montar, { passive: true }))
-    id = window.requestIdleCallback ? requestIdleCallback(montar, { timeout: 1200 }) : setTimeout(montar, 400)
+    id = ocioso ? requestIdleCallback(montar, { timeout: 1200 }) : setTimeout(montar, 400)
     return quitar
   }, [listo])
   return listo

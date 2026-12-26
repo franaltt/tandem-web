@@ -1,44 +1,23 @@
-import { Component, Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLang } from '../../i18n.jsx'
 import { irA } from '../../lib/scroll.js'
 import './Hero.css'
 
-const HeroIsotipo3D = lazy(() => import('./HeroIsotipo3D.jsx'))
-
-/* Si WebGL falla, el hero queda solo con tipografía */
-class Respaldo3D extends Component {
-  state = { error: false }
-  static getDerivedStateFromError() { return { error: true } }
-  render() { return this.state.error ? null : this.props.children }
-}
+const rango = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)))
+const suave = (t) => t * t * (3 - 2 * t)
 
 export default function Hero() {
   const { t } = useLang()
   const h = t.hero
   const raiz = useRef(null)
   const grilla = useRef(null)
-  const estado3D = useRef({ iniciar: false, inicio: null, scroll: 0, reducido: false, titulo: { cy: 0.4, alto: 0.6 } })
   const tituloRef = useRef(null)
+  const viajero = useRef(null)
+  const tinta = useRef(null)
   const [entra, setEntra] = useState(false)
-  const [visible, setVisible] = useState(true)
-  // El 3D se descarga cuando el navegador está libre (o al primer scroll) y
-  // solo dibuja cuando la página se movió: arriba de todo la "t." no se ve.
-  const [cargar3D, setCargar3D] = useState(false)
-  const [movido, setMovido] = useState(false)
-  const movidoRef = useRef(false)
-
-  useEffect(() => {
-    if (!entra) return
-    const ric = window.requestIdleCallback || ((fn) => setTimeout(fn, 1200))
-    const cic = window.cancelIdleCallback || clearTimeout
-    const id = ric(() => setCargar3D(true), { timeout: 3000 })
-    return () => cic(id)
-  }, [entra])
-
   // Entrada: después de la intro (o enseguida si no hay intro)
   useEffect(() => {
-    estado3D.current.reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const arrancar = () => { estado3D.current.iniciar = true; setEntra(true) }
+    const arrancar = () => setEntra(true)
     if (document.documentElement.classList.contains('intro-activa')) {
       window.addEventListener('tandem:intro-fin', arrancar, { once: true })
       return () => window.removeEventListener('tandem:intro-fin', arrancar)
@@ -47,62 +26,67 @@ export default function Hero() {
     return () => clearTimeout(id)
   }, [])
 
-  // Momento de scroll: el escenario queda fijo mientras la sección avanza
+  // Momento de scroll: el escenario queda fijo mientras la sección avanza.
+  // El titular se va, el punto naranja viaja al centro y crece, y desde
+  // adentro del punto se abre la tinta que da paso a Servicios.
   useEffect(() => {
     const el = raiz.current
+    const punto = el.querySelector('.hero__punto')
+    const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let raf = 0
+    let origen = null // centro y diámetro del punto del titular, en px del escenario
+    let D = 160 // diámetro final del punto
+
+    const medir = () => {
+      const esc = el.querySelector('.hero__escenario').getBoundingClientRect()
+      const r = punto.getBoundingClientRect()
+      const p = parseFloat(el.style.getPropertyValue('--p')) || 0
+      // el texto sube 120 px * p: se descuenta para tener la posición de reposo
+      origen = { x: r.left - esc.left + r.width / 2, y: r.top - esc.top + r.height / 2 + p * 120, d: r.width }
+      D = Math.round(Math.min(220, Math.max(120, Math.min(window.innerWidth, window.innerHeight) * 0.3)))
+      viajero.current.style.width = viajero.current.style.height = `${D}px`
+    }
+
     const leer = () => {
       raf = 0
       const r = el.getBoundingClientRect()
       const recorrido = r.height - window.innerHeight
       const p = Math.min(1, Math.max(0, -r.top / recorrido))
-      estado3D.current.scroll = p
-      const mov = p > 0.002
-      if (mov !== movidoRef.current) {
-        movidoRef.current = mov
-        setMovido(mov)
-        if (mov) setCargar3D(true)
-      }
       el.style.setProperty('--p', p.toFixed(4))
-      // Cuando la tinta ya cubre la pantalla, el header pasa a modo oscuro
-      el.dataset.tema = p > 0.84 ? 'oscuro' : 'claro'
+      el.classList.toggle('hero--movido', p > 0.001)
       el.classList.toggle('hero--salio', p > 0.3)
+      // Cuando la tinta ya cubre la pantalla, el header pasa a modo oscuro
+      el.dataset.tema = p > 0.86 ? 'oscuro' : 'claro'
+
+      const vw = window.innerWidth, vh = window.innerHeight
+      const b = rango(p, 0.42, 0.88)
+      if (reducido) {
+        tinta.current.style.opacity = b
+        return
+      }
+      // En reposo no se dibuja nada: se mide recién cuando empieza el scroll
+      // (así la posición ya incluye la entrada del titular)
+      if (p <= 0.001) { origen = null; return }
+      if (!origen) medir()
+      const a = suave(rango(p, 0.04, 0.4))
+      const x = origen.x + (vw / 2 - origen.x) * a
+      const y = origen.y + (vh / 2 - origen.y) * a
+      const s = origen.d / D + (1 - origen.d / D) * a
+      viajero.current.style.transform = `translate3d(${x - D / 2}px, ${y - D / 2}px, 0) scale(${s})`
+      const radio = b * b * (Math.hypot(vw, vh) / 2 + 8)
+      tinta.current.style.clipPath = `circle(${radio.toFixed(1)}px at ${vw / 2}px ${vh / 2}px)`
     }
     const pedir = () => { if (!raf) raf = requestAnimationFrame(leer) }
-    // Dónde está el titular (en fracciones de pantalla) para ubicar la "t." encima
-    const medirTitulo = () => {
-      const r = tituloRef.current?.getBoundingClientRect()
-      if (!r) return
-      const vh = window.innerHeight
-      const escenarioTop = el.querySelector('.hero__escenario').getBoundingClientRect().top
-      const top = r.top - escenarioTop
-      // Espacio libre debajo del header (la "t." se acomoda ahí y nunca queda cortada)
-      const header = document.querySelector('.header__fila')?.getBoundingClientRect().height ?? 88
-      const margen = 24
-      estado3D.current.libre = {
-        cy: (header + (vh - header) / 2) / vh,
-        alto: ((vh - header - margen * 2) * 0.82) / vh,
-      }
-      // La "t." aparece cuando el texto ya se fue: arranca donde estaba el titular
-      estado3D.current.titulo = {
-        cy: (top + r.height * 0.5) / vh,
-        alto: Math.min(0.6, Math.max(0.36, (r.height * 1.3) / vh)),
-      }
-    }
-    medirTitulo()
-    document.fonts?.ready.then(medirTitulo)
-    window.addEventListener('resize', medirTitulo)
+    const remedir = () => { origen = null; pedir() }
+
     leer()
+    document.fonts?.ready.then(remedir)
     window.addEventListener('scroll', pedir, { passive: true })
-    window.addEventListener('resize', pedir)
-    const obs = new IntersectionObserver(([e]) => setVisible(e.isIntersecting))
-    obs.observe(el)
+    window.addEventListener('resize', remedir)
     return () => {
       window.removeEventListener('scroll', pedir)
-      window.removeEventListener('resize', pedir)
-      window.removeEventListener('resize', medirTitulo)
+      window.removeEventListener('resize', remedir)
       cancelAnimationFrame(raf)
-      obs.disconnect()
     }
   }, [])
 
@@ -133,17 +117,9 @@ export default function Hero() {
           <span className="hero__scroll-texto">&gt; {h.scroll}</span><span className="hero__cursor" />
         </p>
 
-        <div className="hero__tinta" aria-hidden="true" />
-
-        <div className="hero-3d" aria-hidden="true">
-          {cargar3D ? (
-            <Respaldo3D>
-              <Suspense fallback={null}>
-                <HeroIsotipo3D estado={estado3D} activo={visible && movido} />
-              </Suspense>
-            </Respaldo3D>
-          ) : null}
-        </div>
+        {/* El punto del titular, suelto: viaja al centro y crece al scrollear */}
+        <span className="hero__viajero" ref={viajero} aria-hidden="true" />
+        <div className="hero__tinta" ref={tinta} aria-hidden="true" />
 
         <div className="hero__texto">
           <h1 className="hero__titulo" aria-label={h.h1Aria} ref={tituloRef}>

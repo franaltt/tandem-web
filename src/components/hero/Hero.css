@@ -3,9 +3,8 @@
    mientras --p va de 0 a 1 y maneja el momento de scroll. */
 .hero {
   --p: 0;
-  --q: clamp(0, calc((var(--p) - 0.78) / 0.1), 1);
   position: relative;
-  height: 240vh;
+  height: 210vh;
   background: var(--crema);
   color: var(--tinta);
 }
@@ -17,19 +16,32 @@
   overflow: hidden;
 }
 
-/* Tinta de Servicios: termina de cubrir la pantalla cuando la cámara entra en la t */
+/* Tinta de Servicios: se abre desde adentro del punto (el radio lo pone JS) */
 .hero__tinta {
   position: absolute;
   inset: 0;
   z-index: 4;
   background: var(--tinta);
-  opacity: var(--q);
+  clip-path: circle(0 at 50% 50%);
   pointer-events: none;
 }
 
-/* El 3D va por encima del texto: la malla atraviesa el titular */
-.hero-3d { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.hero-3d__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* El punto del titular, suelto: aparece justo encima del original cuando
+   empieza el scroll, viaja al centro y crece (solo transform, sin repintar) */
+.hero__viajero {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  border-radius: 50%;
+  background: var(--acento);
+  transform-origin: 50% 50%;
+  will-change: transform;
+  visibility: hidden;
+  pointer-events: none;
+}
+.hero--movido .hero__viajero { visibility: visible; }
+.hero--movido .hero__punto { visibility: hidden; }
 
 /* ── Texto centrado ── */
 .hero__texto {
@@ -178,6 +190,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero__tinta { clip-path: none; opacity: 0; }
+  .hero__viajero { display: none; }
+  .hero--movido .hero__punto { visibility: visible; }
   .hero__pieza, .hero__bajada, .hero__acciones { transform: none !important; translate: none !important; transition: opacity 400ms ease; }
   .hero__pieza { opacity: 0; }
   .hero--entra .hero__pieza { opacity: 1; }
