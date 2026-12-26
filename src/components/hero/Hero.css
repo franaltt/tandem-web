@@ -54,9 +54,22 @@
   justify-content: center;
   height: 100%;
   padding: 88px var(--margen) var(--e-32);
-  opacity: calc(1 - var(--p) * 5);
-  transform: translateY(calc(var(--p) * -120px));
 }
+/* Salida en capas: cada línea sube a su velocidad (profundidad) y se apaga.
+   La bajada y los botones usan opacity/translate para la entrada, así que
+   su fundido de salida lo hace el bloque entero */
+.hero__texto { opacity: calc(1 - clamp(0, calc(var(--p) * 5), 1)); }
+.hero__linea,
+.hero__bajada,
+.hero__acciones {
+  --salida: clamp(0, calc(var(--p) * 4.4), 1);
+  transform: translateY(calc(var(--salida) * var(--sube, -100px)));
+}
+.hero__linea { opacity: calc(1 - var(--salida) * 1.3); }
+.hero__linea:nth-child(1) { --sube: -170px; }
+.hero__linea:nth-child(2) { --sube: -120px; }
+.hero__bajada { --sube: -80px; }
+.hero__acciones { --sube: -50px; }
 .hero--salio .hero__texto { visibility: hidden; }
 
 .hero__titulo {
@@ -196,5 +209,5 @@
   .hero__pieza, .hero__bajada, .hero__acciones { transform: none !important; translate: none !important; transition: opacity 400ms ease; }
   .hero__pieza { opacity: 0; }
   .hero--entra .hero__pieza { opacity: 1; }
-  .hero__texto { transform: none; }
+  .hero__linea, .hero__bajada, .hero__acciones { transform: none; }
 }

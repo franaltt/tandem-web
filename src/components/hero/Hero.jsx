@@ -4,7 +4,9 @@ import { irA } from '../../lib/scroll.js'
 import './Hero.css'
 
 const rango = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)))
-const suave = (t) => t * t * (3 - 2 * t)
+const entraSale = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+// crece, se pasa un poco y se asienta
+const conRebote = (t) => { const c = 1.4; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2) }
 
 export default function Hero() {
   const { t } = useLang()
@@ -47,19 +49,27 @@ export default function Hero() {
       viajero.current.style.width = viajero.current.style.height = `${D}px`
     }
 
-    const leer = () => {
-      raf = 0
+    // El scroll marca el objetivo; lo que se ve lo persigue con inercia
+    // (así la animación no va pegada al dedo y se siente blanda)
+    let objetivo = 0
+    let actual = 0
+    let antes = 0
+
+    const objetivoScroll = () => {
       const r = el.getBoundingClientRect()
       const recorrido = r.height - window.innerHeight
-      const p = Math.min(1, Math.max(0, -r.top / recorrido))
+      return Math.min(1, Math.max(0, -r.top / recorrido))
+    }
+
+    const dibujar = (p) => {
       el.style.setProperty('--p', p.toFixed(4))
       el.classList.toggle('hero--movido', p > 0.001)
       el.classList.toggle('hero--salio', p > 0.3)
       // Cuando la tinta ya cubre la pantalla, el header pasa a modo oscuro
-      el.dataset.tema = p > 0.86 ? 'oscuro' : 'claro'
+      el.dataset.tema = p > 0.84 ? 'oscuro' : 'claro'
 
       const vw = window.innerWidth, vh = window.innerHeight
-      const b = rango(p, 0.42, 0.88)
+      const b = entraSale(rango(p, 0.36, 0.86))
       if (reducido) {
         tinta.current.style.opacity = b
         return
@@ -68,18 +78,36 @@ export default function Hero() {
       // (así la posición ya incluye la entrada del titular)
       if (p <= 0.001) { origen = null; return }
       if (!origen) medir()
-      const a = suave(rango(p, 0.04, 0.4))
-      const x = origen.x + (vw / 2 - origen.x) * a
+      const t = rango(p, 0.04, 0.42)
+      const a = entraSale(t)
+      // viaje en arco: la x se adelanta a la y
+      const ax = 1 - Math.pow(1 - t, 2.2)
+      const x = origen.x + (vw / 2 - origen.x) * entraSale(ax)
       const y = origen.y + (vh / 2 - origen.y) * a
-      const s = origen.d / D + (1 - origen.d / D) * a
+      const g = conRebote(rango(p, 0.15, 0.45))
+      const s = origen.d / D + (1 - origen.d / D) * g
       viajero.current.style.transform = `translate3d(${x - D / 2}px, ${y - D / 2}px, 0) scale(${s})`
-      const radio = b * b * (Math.hypot(vw, vh) / 2 + 8)
+      const radio = b * (Math.hypot(vw, vh) / 2 + 8)
       tinta.current.style.clipPath = `circle(${radio.toFixed(1)}px at ${vw / 2}px ${vh / 2}px)`
     }
-    const pedir = () => { if (!raf) raf = requestAnimationFrame(leer) }
-    const remedir = () => { origen = null; pedir() }
 
-    leer()
+    const paso = (ahora) => {
+      const dt = Math.min(0.05, (ahora - (antes || ahora)) / 1000)
+      antes = ahora
+      actual += (objetivo - actual) * (1 - Math.exp(-dt * 7))
+      if (Math.abs(objetivo - actual) < 0.0004) actual = objetivo
+      dibujar(actual)
+      raf = actual === objetivo ? 0 : requestAnimationFrame(paso)
+      if (!raf) antes = 0
+    }
+    const pedir = () => {
+      objetivo = objetivoScroll()
+      if (reducido) { actual = objetivo; dibujar(actual); return }
+      if (!raf) raf = requestAnimationFrame(paso)
+    }
+    const remedir = () => { origen = null; actual = objetivo = objetivoScroll(); dibujar(actual) }
+
+    remedir()
     document.fonts?.ready.then(remedir)
     window.addEventListener('scroll', pedir, { passive: true })
     window.addEventListener('resize', remedir)
